@@ -1,5 +1,9 @@
+import sys
+
 from gameparts import Board
 from gameparts.exceptions import CellOccupiedError, FieldIndexError
+
+CELL_SIZE = 160
 
 
 def save_result(result):
@@ -7,7 +11,7 @@ def save_result(result):
         file.write(result + '\n')
 
 
-def main():
+def console():
     game = Board()
     game.display()
     current_player = 'X'
@@ -43,5 +47,73 @@ def main():
             break
 
 
+def draw_lines(screen):
+    import pygame
+
+    size = screen.get_width()
+    for pos in range(CELL_SIZE, size, CELL_SIZE):
+        pygame.draw.line(screen, 'slategray', (pos, 0), (pos, size), 4)
+        pygame.draw.line(screen, 'slategray', (0, pos), (size, pos), 4)
+
+
+def draw_figures(screen, board):
+    import pygame
+
+    for row, cells in enumerate(board):
+        for col, mark in enumerate(cells):
+            x = col * CELL_SIZE + CELL_SIZE // 2
+            y = row * CELL_SIZE + CELL_SIZE // 2
+            r = CELL_SIZE // 3
+            if mark == 'O':
+                pygame.draw.circle(screen, 'gold', (x, y), r, 9)
+            elif mark == 'X':
+                for dy in (r, -r):
+                    pygame.draw.line(screen, 'turquoise', (x-r, y-dy), (x+r, y+dy), 9)
+
+
+def main():
+    import pygame
+
+    pygame.init()
+    game = Board()
+    size = CELL_SIZE * game.field_size
+    screen = pygame.display.set_mode((size, size))
+    screen.fill('#172435')
+    draw_lines(screen)
+    player = 'X'
+    result = None
+    pygame.display.set_caption('Ход X')
+    pygame.display.flip()
+    while True:
+        event = pygame.event.wait()
+        if event.type == pygame.QUIT:
+            break
+        if result or event.type != pygame.MOUSEBUTTONDOWN or event.button != 1:
+            continue
+        x, y = event.pos
+        if not screen.get_rect().collidepoint(x, y):
+            continue
+        try:
+            game.make_move(y // CELL_SIZE, x // CELL_SIZE, player)
+        except CellOccupiedError:
+            continue
+        draw_figures(screen, game.board)
+        if game.check_win(player):
+            result = f'Победили {player}.'
+        elif game.is_board_full():
+            result = 'Ничья!'
+        else:
+            player = 'O' if player == 'X' else 'X'
+        if result:
+            print(result)
+            save_result(result)
+        pygame.display.set_caption(result or f'Ход {player}')
+        pygame.display.flip()
+    pygame.quit()
+
+
 if __name__ == '__main__':
-    main()
+    if '--console' in sys.argv:
+        console()
+    else:
+        main()
