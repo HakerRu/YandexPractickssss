@@ -2,6 +2,11 @@ from gameparts import Board
 from gameparts.exceptions import CellOccupiedError, FieldIndexError
 
 
+def save_result(result):
+    with open('results.txt', 'a', encoding='utf-8') as file:
+        file.write(result + '\n')
+
+
 def main():
     game = Board()
     game.display()
@@ -27,12 +32,15 @@ def main():
         else:
             game.display()
             if game.check_win(current_player):
-                print(f'Победили {current_player}.')
-                break
-            if game.is_board_full():
-                print('Ничья!')
-                break
-            current_player = 'O' if current_player == 'X' else 'X'
+                result = f'Победили {current_player}.'
+            elif game.is_board_full():
+                result = 'Ничья!'
+            else:
+                current_player = 'O' if current_player == 'X' else 'X'
+                continue
+            print(result)
+            save_result(result)
+            break
 
 
 if __name__ == '__main__':
