@@ -7,4 +7,3 @@ class FieldIndexError(IndexError):
 
 class CellOccupiedError(Exception):
     """Ячейка занята."""
-
